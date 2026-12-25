@@ -1,0 +1,114 @@
+.wrapper {
+  margin-top: 16px;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+
+  small {
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #6b7280;
+  }
+}
+
+.scroller {
+  height: calc(100vh - 170px);
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  font-size: 14px;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  background: #111827;
+  color: #fff;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.window {
+  position: sticky;
+  overflow: hidden;
+}
+
+.row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  border-bottom: 1px solid #f0f1f3;
+  box-sizing: border-box;
+  will-change: transform;
+
+  &:hover {
+    background: #b2c0ee;
+  }
+}
+
+.cell {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.inOffice {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.outOfOffice {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.wfh {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.skeleton {
+  display: block;
+  width: 70%;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eceff3 25%, #f6f7f9 50%, #eceff3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+.error {
+  color: #991b1b;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
