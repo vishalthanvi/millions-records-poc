@@ -18,3 +18,9 @@
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
   }
 }
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+}

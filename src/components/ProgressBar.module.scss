@@ -1,0 +1,14 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+
+  progress {
+    flex: 1;
+    min-width: 0;
+    accent-color: #4f46e5;
+  }
+}

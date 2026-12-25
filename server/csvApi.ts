@@ -1,3 +1,4 @@
+import { pipeline } from "node:stream/promises";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { open } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -170,6 +171,11 @@ const readRows = async (index: Index, offset: number, limit: number) => {
 };
 
 export const csvApi = (): Plugin => {
+  const transfers = new Map<string, {
+    percent: number;
+    seconds?: string;
+    failed?: boolean;
+  }>();
   let indexPromise: Promise<Index> | null = null;
 
   const handler = async (
@@ -178,8 +184,16 @@ export const csvApi = (): Plugin => {
     next: () => void,
   ) => {
     const url = new URL(req.url ?? "", "http://localhost");
+    const id = url.searchParams.get("id") ?? "";
+    if (url.pathname === "/api/employees/export/progress") {
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(JSON.stringify(transfers.get(id) ?? null));
+      return;
+    }
     const isSearch = url.pathname === "/api/employees/search";
-    if (url.pathname !== "/api/employees" && !isSearch) return next();
+    const isExport = url.pathname === "/api/employees/export";
+    if (url.pathname !== "/api/employees" && !isSearch && !isExport) return next();
 
     res.setHeader("Content-Type", "application/json");
     if (!existsSync(CSV_PATH)) {
@@ -189,6 +203,46 @@ export const csvApi = (): Plugin => {
     }
 
     try {
+      if (isExport) {
+        // Stream the original CSV without indexing, parsing or filtering rows.
+        const size = statSync(CSV_PATH).size;
+        const date = url.searchParams.get("date") ?? "";
+        const day = /^\d{4}-\d{2}-\d{2}$/.test(date)
+          ? date
+          : new Date().toISOString().slice(0, 10);
+        res.writeHead(200, {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="employees_${day}.csv"`,
+          "Content-Length": size,
+          "Cache-Control": "no-store, no-transform",
+        });
+        const file = createReadStream(CSV_PATH);
+        if (!/^[a-f0-9]{32}$/.test(id)) {
+          await pipeline(file, res);
+          return;
+        }
+
+        const start = performance.now();
+        const transfer = { percent: 0 };
+        transfers.set(id, transfer);
+        file.on("data", () => {
+          transfer.percent = Math.min(99, Math.floor(file.bytesRead * 100 / size));
+        });
+        try {
+          await pipeline(file, res);
+          transfers.set(id, {
+            percent: 100,
+            seconds: ((performance.now() - start) / 1000).toFixed(2),
+          });
+        } catch (error) {
+          transfers.set(id, { ...transfer, failed: true });
+          throw error;
+        } finally {
+          setTimeout(() => transfers.delete(id), 300_000).unref();
+        }
+        return;
+      }
+
       indexPromise ??= buildIndex();
       const index = await indexPromise;
       const offset = Math.max(Number(url.searchParams.get("offset")) || 0, 0);
@@ -220,6 +274,10 @@ export const csvApi = (): Plugin => {
       const items = await readRows(index, offset, limit);
       res.end(JSON.stringify({ total: index.total, items }));
     } catch (e) {
+      if (res.headersSent || res.destroyed) {
+        res.destroy();
+        return;
+      }
       res.statusCode = 500;
       res.end(JSON.stringify({ error: String(e) }));
     }

@@ -36,6 +36,14 @@ For a different size, pass a row count, for example `npm run generate -- 1000000
 
 The first request can take longer while the server indexes the CSV. Each new search scans the full file for a substring across the raw rows. The server caches up to five searches, so repeating a recent query can be faster.
 
+## Export all records
+
+Click **Export all (CSV)** to download the entire dataset, even when a search is active. The browser manages the download and suggests `employees_YYYY-MM-DD.csv` using your local date. Check **Downloads** for the saved file. Browser settings control download notifications and the destination folder.
+
+The progress bar tracks the server transfer. At 100%, the app shows how long the server took to send the file. The browser handles the final save and reports any disk errors.
+
+The `GET /api/employees/export` endpoint streams the original CSV, including its header. The browser can write chunks to disk without collecting all rows in memory.
+
 ## Preview a production build
 
 With the CSV in place, run both commands from the project root.
