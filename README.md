@@ -2,6 +2,8 @@
 
 This React and TypeScript proof of concept demonstrates how to scroll through and search millions of rows without loading the entire dataset into the browser. A Vite plugin reads a local CSV file, and the virtualized table renders only the visible rows and a small buffer.
 
+For a guided walkthrough of the code, worked examples and debugging exercises, read the [project guide](PROJECT_GUIDE.md).
+
 ## Run locally
 
 Use Node.js 24 and npm. Run the commands below from the project root.
